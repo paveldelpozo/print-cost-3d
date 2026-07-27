@@ -118,6 +118,16 @@ export const useCostStore = defineStore('cost', () => {
     localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(saved))
   }
 
+  function importProjects(data: Record<string, ProjectData>) {
+    const saved = getSavedProjects()
+    Object.assign(saved, data)
+    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(saved))
+  }
+
+  function exportAllProjects(): string {
+    return JSON.stringify(getSavedProjects(), null, 2)
+  }
+
   function loadDefaults() {
     const saved: DefaultsConfig | null = JSON.parse(
       localStorage.getItem(STORAGE_KEYS.DEFAULTS) || 'null',
@@ -162,6 +172,8 @@ export const useCostStore = defineStore('cost', () => {
     getSavedProjects,
     loadProject,
     deleteProject,
+    importProjects,
+    exportAllProjects,
     loadDefaults,
     saveDefaults,
   }
