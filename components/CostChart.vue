@@ -22,19 +22,6 @@ const chartData = computed(() => {
   })
 })
 
-function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
-  const rad = (angleDeg * Math.PI) / 180
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
-}
-
-function arcPath(seg: { startAngle: number; endAngle: number }) {
-  const cx = 60, cy = 60, r = 55
-  const start = polarToCartesian(cx, cy, r, seg.startAngle)
-  const end = polarToCartesian(cx, cy, r, seg.endAngle)
-  const large = seg.endAngle - seg.startAngle > 180 ? 1 : 0
-  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${large} 1 ${end.x} ${end.y} L ${cx} ${cy} Z`
-}
-
 function dashArray(seg: { startAngle: number; endAngle: number }) {
   const circumference = 2 * Math.PI * 48
   const totalAngle = seg.endAngle - seg.startAngle
