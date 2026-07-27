@@ -3,10 +3,12 @@ import type { ProjectData, DefaultsConfig, MaterialEntry, PrinterProfile } from 
 import { calculateCosts } from '~/lib/calculator'
 import { sanitizeInput } from '~/lib/validators'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
-import { MATERIALS } from '~/lib/materials'
+import { MATERIALS as FALLBACK_MATERIALS } from '~/lib/materials'
 import { PRINTERS as FALLBACK_PRINTERS } from '~/lib/printers'
+import type { Material } from '~/lib/materials'
 
 const PRINTER_PROFILES_KEY = 'printCost3d_printerProfiles'
+const MATERIAL_PROFILES_KEY = 'printCost3d_materialProfiles'
 
 export const useCostStore = defineStore('cost', () => {
   const projectName = ref('Soporte Auriculares V1')
@@ -23,8 +25,8 @@ export const useCostStore = defineStore('cost', () => {
   ])
 
   const selectedPrinterId = ref<string>('ender3')
-
   const printerProfiles = ref<PrinterProfile[]>([])
+  const materialProfiles = ref<Material[]>([])
 
   function initPrinterProfiles() {
     const saved = localStorage.getItem(PRINTER_PROFILES_KEY)
@@ -62,8 +64,42 @@ export const useCostStore = defineStore('cost', () => {
     savePrinterProfiles()
   }
 
+  function initMaterialProfiles() {
+    const saved = localStorage.getItem(MATERIAL_PROFILES_KEY)
+    if (saved) {
+      try {
+        materialProfiles.value = JSON.parse(saved)
+        return
+      } catch { /* fall through */ }
+    }
+    materialProfiles.value = [...FALLBACK_MATERIALS]
+  }
+
+  function saveMaterialProfiles() {
+    localStorage.setItem(MATERIAL_PROFILES_KEY, JSON.stringify(materialProfiles.value))
+  }
+
+  function addMaterialProfile(mat: Material) {
+    materialProfiles.value.push(mat)
+    saveMaterialProfiles()
+  }
+
+  function updateMaterialProfile(id: string, data: Partial<Material>) {
+    const idx = materialProfiles.value.findIndex(m => m.id === id)
+    if (idx !== -1) {
+      materialProfiles.value[idx] = { ...materialProfiles.value[idx], ...data }
+      saveMaterialProfiles()
+    }
+  }
+
+  function removeMaterialProfile(id: string) {
+    materialProfiles.value = materialProfiles.value.filter(m => m.id !== id)
+    saveMaterialProfiles()
+  }
+
   function addMaterial(mat?: Partial<MaterialEntry>) {
-    const first = MATERIALS[0]
+    const list = materialProfiles.value.length > 0 ? materialProfiles.value : FALLBACK_MATERIALS
+    const first = list[0]
     materials.value.push({
       materialId: mat?.materialId ?? first.id,
       weight: mat?.weight ?? 100,
@@ -241,6 +277,7 @@ export const useCostStore = defineStore('cost', () => {
     materials,
     selectedPrinterId,
     printerProfiles,
+    materialProfiles,
     totalFilamentWeight,
     breakdown,
     totalTimeDisplay,
@@ -252,6 +289,10 @@ export const useCostStore = defineStore('cost', () => {
     addPrinterProfile,
     updatePrinterProfile,
     removePrinterProfile,
+    initMaterialProfiles,
+    addMaterialProfile,
+    updateMaterialProfile,
+    removeMaterialProfile,
     resetValues,
     saveProject,
     getSavedProjects,

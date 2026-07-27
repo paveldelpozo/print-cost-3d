@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { MATERIALS } from '~/lib/materials'
+import { MATERIALS as FALLBACK_MATERIALS } from '~/lib/materials'
 import { sanitizeInput } from '~/lib/validators'
 
 const store = useCostStore()
+
+const materialOptions = computed(() =>
+  store.materialProfiles.length > 0 ? store.materialProfiles : FALLBACK_MATERIALS,
+)
 
 function onWeightInput(index: number, value: string) {
   const w = sanitizeInput(parseFloat(value), 0, 99999, 0)
@@ -10,7 +14,8 @@ function onWeightInput(index: number, value: string) {
 }
 
 function onMaterialChange(index: number, materialId: string) {
-  const mat = MATERIALS.find(m => m.id === materialId)
+  const list = store.materialProfiles.length > 0 ? store.materialProfiles : FALLBACK_MATERIALS
+  const mat = list.find(m => m.id === materialId)
   if (mat) {
     store.updateMaterial(index, { materialId, pricePerKg: mat.pricePerKg })
   }
@@ -23,51 +28,51 @@ function onMaterialChange(index: number, materialId: string) {
       <label class="block text-xs font-medium text-[var(--text-muted)]">Materiales</label>
       <button
         @click="store.addMaterial()"
-        class="text-xs text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
+        class="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg px-2.5 py-1.5 transition-all"
       >
-        + Añadir material
+        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        Añadir material
       </button>
     </div>
 
-    <div class="space-y-3">
+    <div class="space-y-2">
       <div
         v-for="(mat, i) in store.materials"
         :key="i"
-        class="flex items-start gap-2 p-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-input)]"
+        class="flex items-center gap-2 p-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-input)]"
       >
-        <div class="flex-1 min-w-0 space-y-2">
-          <select
-            :value="mat.materialId"
-            @change="onMaterialChange(i, ($event.target as HTMLSelectElement).value)"
-            class="w-full bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
-          >
-            <option v-for="m in MATERIALS" :key="m.id" :value="m.id">
-              {{ m.name }} ({{ m.pricePerKg }} €/kg)
-            </option>
-          </select>
+        <select
+          :value="mat.materialId"
+          @change="onMaterialChange(i, ($event.target as HTMLSelectElement).value)"
+          class="bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
+        >
+          <option v-for="m in materialOptions" :key="m.id" :value="m.id">
+            {{ m.name }}
+          </option>
+        </select>
 
-          <div class="flex gap-2 items-center">
-            <div class="relative flex-1">
-              <input
-                :value="mat.weight"
-                @input="onWeightInput(i, ($event.target as HTMLInputElement).value)"
-                type="number"
-                step="1"
-                min="0"
-                placeholder="Gramos"
-                class="w-full bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
-              />
-            </div>
-            <span class="text-[10px] text-[var(--text-muted)] whitespace-nowrap">
-              {{ ((mat.pricePerKg / 1000) * mat.weight).toFixed(2) }} €
-            </span>
-          </div>
+        <div class="relative w-20 shrink-0">
+          <input
+            :value="mat.weight"
+            @input="onWeightInput(i, ($event.target as HTMLInputElement).value)"
+            type="number"
+            step="1"
+            min="0"
+            placeholder="g"
+            class="w-full bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg px-2 py-1.5 text-xs text-[var(--text-primary)] text-right focus:outline-none focus:border-emerald-500 transition-colors"
+          />
         </div>
+
+        <span class="text-[10px] text-[var(--text-muted)] whitespace-nowrap w-14 text-right">
+          {{ ((mat.pricePerKg / 1000) * mat.weight).toFixed(2) }} €
+        </span>
 
         <button
           v-if="store.materials.length > 1"
           @click="store.removeMaterial(i)"
-          class="shrink-0 text-[var(--text-muted)] hover:text-red-400 p-1 transition-colors mt-1"
+          class="shrink-0 text-[var(--text-muted)] hover:text-red-400 p-1 transition-colors"
         >
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -76,7 +81,7 @@ function onMaterialChange(index: number, materialId: string) {
       </div>
     </div>
 
-    <div class="mt-2 text-[10px] text-[var(--text-muted)] text-right">
+    <div class="mt-1.5 text-[10px] text-[var(--text-muted)] text-right">
       Peso total: {{ store.totalFilamentWeight }} g
     </div>
   </div>

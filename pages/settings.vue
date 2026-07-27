@@ -9,6 +9,7 @@ const defaults = reactive({ ...DEFAULT_TARIFFS })
 
 onMounted(() => {
   store.initPrinterProfiles()
+  store.initMaterialProfiles()
 
   const saved: Record<string, number> = JSON.parse(
     localStorage.getItem(STORAGE_KEYS.DEFAULTS) || 'null',
@@ -89,5 +90,7 @@ function handleResetDefaults() {
     </section>
 
     <PrinterSettings />
+
+    <MaterialSettings />
   </div>
 </template>
