@@ -1,16 +1,14 @@
 import { defineStore } from 'pinia'
 import type { ProjectData, DefaultsConfig } from '~/types/project'
 import { calculateCosts } from '~/lib/calculator'
-
-const STORAGE_KEY = 'printCost3d_projects'
-const DEFAULTS_KEY = 'printCost3d_defaults'
+import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 
 export const useCostStore = defineStore('cost', () => {
   const projectName = ref('Soporte Auriculares V1')
-  const kwhPrice = ref(0.2154)
-  const printerPower = ref(0.2)
-  const filamentPrice = ref(20.0)
-  const depreciation = ref(0.2)
+  const kwhPrice = ref(DEFAULT_TARIFFS.kwhPrice)
+  const printerPower = ref(DEFAULT_TARIFFS.printerPower)
+  const filamentPrice = ref(DEFAULT_TARIFFS.filamentPrice)
+  const depreciation = ref(DEFAULT_TARIFFS.depreciation)
   const filamentWeight = ref(125)
   const printHours = ref(6)
   const printMinutes = ref(30)
@@ -31,10 +29,10 @@ export const useCostStore = defineStore('cost', () => {
 
   function resetValues() {
     projectName.value = 'Nuevo Proyecto'
-    kwhPrice.value = 0.2154
-    printerPower.value = 0.2
-    filamentPrice.value = 20.0
-    depreciation.value = 0.2
+    kwhPrice.value = DEFAULT_TARIFFS.kwhPrice
+    printerPower.value = DEFAULT_TARIFFS.printerPower
+    filamentPrice.value = DEFAULT_TARIFFS.filamentPrice
+    depreciation.value = DEFAULT_TARIFFS.depreciation
     filamentWeight.value = 125
     printHours.value = 6
     printMinutes.value = 30
@@ -55,15 +53,15 @@ export const useCostStore = defineStore('cost', () => {
     }
 
     const saved: Record<string, ProjectData> = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || '{}',
+      localStorage.getItem(STORAGE_KEYS.PROJECTS) || '{}',
     )
     saved[name] = projectData
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(saved))
     return name
   }
 
   function getSavedProjects(): Record<string, ProjectData> {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '{}')
   }
 
   function loadProject(name: string): boolean {
@@ -85,12 +83,12 @@ export const useCostStore = defineStore('cost', () => {
   function deleteProject(name: string) {
     const saved = getSavedProjects()
     delete saved[name]
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(saved))
   }
 
   function loadDefaults() {
     const saved: DefaultsConfig | null = JSON.parse(
-      localStorage.getItem(DEFAULTS_KEY) || 'null',
+      localStorage.getItem(STORAGE_KEYS.DEFAULTS) || 'null',
     )
     if (saved) {
       kwhPrice.value = saved.kwhPrice
@@ -107,7 +105,7 @@ export const useCostStore = defineStore('cost', () => {
       filamentPrice: filamentPrice.value,
       depreciation: depreciation.value,
     }
-    localStorage.setItem(DEFAULTS_KEY, JSON.stringify(config))
+    localStorage.setItem(STORAGE_KEYS.DEFAULTS, JSON.stringify(config))
   }
 
   return {

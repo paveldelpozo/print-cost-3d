@@ -1,37 +1,30 @@
 <script setup lang="ts">
 import { Cog6ToothIcon } from '@heroicons/vue/24/outline'
+import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 
 const { showToast } = useToast()
 
-const defaults = reactive({
-  kwhPrice: 0.2154,
-  printerPower: 0.2,
-  filamentPrice: 20.0,
-  depreciation: 0.2,
-})
+const defaults = reactive({ ...DEFAULT_TARIFFS })
 
 onMounted(() => {
   const saved: Record<string, number> = JSON.parse(
-    localStorage.getItem('printCost3d_defaults') || 'null',
+    localStorage.getItem(STORAGE_KEYS.DEFAULTS) || 'null',
   )
   if (saved) {
-    defaults.kwhPrice = saved.kwhPrice ?? 0.2154
-    defaults.printerPower = saved.printerPower ?? 0.2
-    defaults.filamentPrice = saved.filamentPrice ?? 20.0
-    defaults.depreciation = saved.depreciation ?? 0.2
+    defaults.kwhPrice = saved.kwhPrice ?? DEFAULT_TARIFFS.kwhPrice
+    defaults.printerPower = saved.printerPower ?? DEFAULT_TARIFFS.printerPower
+    defaults.filamentPrice = saved.filamentPrice ?? DEFAULT_TARIFFS.filamentPrice
+    defaults.depreciation = saved.depreciation ?? DEFAULT_TARIFFS.depreciation
   }
 })
 
 function handleSaveDefaults() {
-  localStorage.setItem('printCost3d_defaults', JSON.stringify(defaults))
+  localStorage.setItem(STORAGE_KEYS.DEFAULTS, JSON.stringify(defaults))
   showToast('Configuración guardada como valores por defecto')
 }
 
 function handleResetDefaults() {
-  defaults.kwhPrice = 0.2154
-  defaults.printerPower = 0.2
-  defaults.filamentPrice = 20.0
-  defaults.depreciation = 0.2
+  Object.assign(defaults, DEFAULT_TARIFFS)
   showToast('Valores restablecidos')
 }
 </script>
