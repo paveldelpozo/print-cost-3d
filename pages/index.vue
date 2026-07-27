@@ -64,5 +64,4 @@ function loadDefaults() {
       <CostBreakdown />
     </div>
   </div>
-  <ExportCard />
 </template>

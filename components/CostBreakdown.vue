@@ -102,7 +102,7 @@ const { generateAndCopyImage } = useExport()
       class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-900/30 flex items-center justify-center space-x-2"
     >
       <PhotoIcon class="w-4 h-4" />
-      <span>Copiar Tarjeta PNG al Portapapeles</span>
+      <span>Descargar Tarjeta PNG</span>
     </button>
   </section>
 </template>
