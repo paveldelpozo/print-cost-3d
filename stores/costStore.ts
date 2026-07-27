@@ -15,6 +15,8 @@ export const useCostStore = defineStore('cost', () => {
   const filamentWeight = ref(125)
   const printHours = ref(6)
   const printMinutes = ref(30)
+  const margin = ref(20)
+  const batchQuantity = ref(1)
 
   watch(filamentWeight, v => { filamentWeight.value = sanitizeInput(v, 0, 99999) })
   watch(printHours, v => { printHours.value = sanitizeInput(v, 0, 9999) })
@@ -25,8 +27,6 @@ export const useCostStore = defineStore('cost', () => {
   watch(depreciation, v => { depreciation.value = sanitizeInput(v, 0, 100) })
   watch(margin, v => { margin.value = sanitizeInput(v, 0, 1000) })
   watch(batchQuantity, v => { batchQuantity.value = sanitizeInput(v, 1, 99999) })
-  const margin = ref(20)
-  const batchQuantity = ref(1)
   const selectedMaterial = ref<string>('pla')
 
   const selectedPrinter = ref<string>('ender3')
