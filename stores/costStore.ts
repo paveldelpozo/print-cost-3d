@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import type { ProjectData, CostBreakdown, DefaultsConfig } from '~/types/project'
+import type { ProjectData, DefaultsConfig } from '~/types/project'
+import { calculateCosts } from '~/lib/calculator'
 
 const STORAGE_KEY = 'printCost3d_projects'
 const DEFAULTS_KEY = 'printCost3d_defaults'
@@ -14,22 +15,15 @@ export const useCostStore = defineStore('cost', () => {
   const printHours = ref(6)
   const printMinutes = ref(30)
 
-  const breakdown = computed<CostBreakdown>(() => {
-    const totalHours = printHours.value + printMinutes.value / 60
-    const filamentCost = (filamentPrice.value / 1000) * filamentWeight.value
-    const electricityCost = printerPower.value * totalHours * kwhPrice.value
-    const depreciationCost = depreciation.value * totalHours
-    const totalCost = filamentCost + electricityCost + depreciationCost
-
-    return {
-      filamentCost,
-      electricityCost,
-      depreciationCost,
-      totalCost,
-      totalHours: Math.floor(totalHours),
-      totalMinutes: Math.round((totalHours % 1) * 60),
-    }
-  })
+  const breakdown = computed(() => calculateCosts({
+    filamentPrice: filamentPrice.value,
+    filamentWeight: filamentWeight.value,
+    printerPower: printerPower.value,
+    kwhPrice: kwhPrice.value,
+    depreciation: depreciation.value,
+    printHours: printHours.value,
+    printMinutes: printMinutes.value,
+  }))
 
   const totalTimeDisplay = computed(() => {
     return `${breakdown.value.totalHours}h ${breakdown.value.totalMinutes}m`
