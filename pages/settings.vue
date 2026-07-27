@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import { Cog6ToothIcon } from '@heroicons/vue/24/outline'
+
+const { showToast } = useToast()
+
+const defaults = reactive({
+  kwhPrice: 0.2154,
+  printerPower: 0.2,
+  filamentPrice: 20.0,
+  depreciation: 0.2,
+})
+
+onMounted(() => {
+  const saved: Record<string, number> = JSON.parse(
+    localStorage.getItem('printCost3d_defaults') || 'null',
+  )
+  if (saved) {
+    defaults.kwhPrice = saved.kwhPrice ?? 0.2154
+    defaults.printerPower = saved.printerPower ?? 0.2
+    defaults.filamentPrice = saved.filamentPrice ?? 20.0
+    defaults.depreciation = saved.depreciation ?? 0.2
+  }
+})
+
+function handleSaveDefaults() {
+  localStorage.setItem('printCost3d_defaults', JSON.stringify(defaults))
+  showToast('Configuración guardada como valores por defecto')
+}
+
+function handleResetDefaults() {
+  defaults.kwhPrice = 0.2154
+  defaults.printerPower = 0.2
+  defaults.filamentPrice = 20.0
+  defaults.depreciation = 0.2
+  showToast('Valores restablecidos')
+}
+</script>
+
+<template>
+  <div class="max-w-lg mx-auto space-y-6">
+    <section class="bg-[var(--bg-card)] backdrop-blur border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="flex items-center space-x-3 mb-5 border-b border-[var(--border-default)] pb-3">
+        <div class="text-emerald-400"><Cog6ToothIcon class="w-5 h-5" /></div>
+        <h2 class="text-base font-semibold text-[var(--text-primary)]">Tarifas por Defecto</h2>
+      </div>
+
+      <p class="text-xs text-[var(--text-muted)] mb-5">
+        Estos valores se cargarán en la calculadora al pulsar "Cargar valores por defecto".
+        Los cambios en la calculadora no afectan a esta configuración.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Precio Electricidad (€/kWh)</label>
+          <input v-model.number="defaults.kwhPrice" type="number" step="0.0001" min="0"
+            class="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Consumo Impresora (kW)</label>
+          <input v-model.number="defaults.printerPower" type="number" step="0.01" min="0"
+            class="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Precio Filamento (€/kg)</label>
+          <input v-model.number="defaults.filamentPrice" type="number" step="0.1" min="0"
+            class="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Amortización (€/h)</label>
+          <input v-model.number="defaults.depreciation" type="number" step="0.01" min="0"
+            class="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
+          />
+        </div>
+      </div>
+
+      <div class="flex space-x-3">
+        <button
+          @click="handleSaveDefaults"
+          class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl text-xs transition-all shadow-lg shadow-emerald-900/30"
+        >
+          Guardar como Predeterminados
+        </button>
+        <button
+          @click="handleResetDefaults"
+          class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 px-4 rounded-xl text-xs transition-all border border-slate-700"
+        >
+          Restablecer valores iniciales
+        </button>
+      </div>
+    </section>
+  </div>
+</template>

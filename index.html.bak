@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costes de Impresión 3D</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151f32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas for image generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500/10 text-emerald-400 p-2.5 rounded-xl border border-emerald-500/20">
+                    <i class="fa-solid fa-cube text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">PrintCost 3D</h1>
+                    <p class="text-xs text-slate-400">Calculadora Avanzada de Costes</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="openLoadModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 rounded-lg transition-all border border-slate-700 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>Cargar Proyecto</span>
+                </button>
+                <button onclick="resetValues()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 rounded-lg transition-all border border-slate-700 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">Restaurar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Inputs (8 cols on lg) -->
+        <div class="lg:col-span-7 space-y-6">
+
+            <!-- Card: Datos del Trabajo y Guardado -->
+            <section class="bg-slate-900/80 backdrop-blur border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center space-x-3 mb-5 border-b border-slate-800 pb-3">
+                    <div class="text-emerald-400"><i class="fa-solid fa-file-invoice text-lg"></i></div>
+                    <h2 class="text-base font-semibold text-white">Información del Proyecto</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Nombre del Trabajo -->
+                    <div>
+                        <label for="projectName" class="block text-xs font-medium text-slate-400 mb-1.5">Nombre del Trabajo / Pieza</label>
+                        <div class="relative flex gap-2">
+                            <input type="text" id="projectName" value="Soporte Auriculares V1" oninput="calculateCosts()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                            <button onclick="saveProject()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 whitespace-nowrap shadow-lg shadow-emerald-900/20">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Gramos de filamento -->
+                    <div>
+                        <label for="filamentWeight" class="block text-xs font-medium text-slate-400 mb-1.5">Filamento Consumido (Gramos)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-sm"><i class="fa-solid fa-weight-scale text-xs"></i></span>
+                            <input type="number" id="filamentWeight" value="125" step="1" min="0" oninput="calculateCosts()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Tiempo de Impresión -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="printHours" class="block text-xs font-medium text-slate-400 mb-1.5">Tiempo (Horas)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-sm"><i class="fa-regular fa-clock text-xs"></i></span>
+                                <input type="number" id="printHours" value="6" step="1" min="0" oninput="calculateCosts()"
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="printMinutes" class="block text-xs font-medium text-slate-400 mb-1.5">Tiempo (Minutos)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-sm"><i class="fa-solid fa-stopwatch text-xs"></i></span>
+                                <input type="number" id="printMinutes" value="30" step="1" min="0" max="59" oninput="calculateCosts()"
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Card: Tarifas y Configuración -->
+            <section class="bg-slate-900/80 backdrop-blur border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center space-x-3 mb-5 border-b border-slate-800 pb-3">
+                    <div class="text-emerald-400"><i class="fa-solid fa-sliders text-lg"></i></div>
+                    <h2 class="text-base font-semibold text-white">Tarifas y Costes Base</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Precio kWh -->
+                    <div>
+                        <label for="kwhPrice" class="block text-xs font-medium text-slate-400 mb-1.5">Precio de la Electricidad (€/kWh)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-sm">€</span>
+                            <input type="number" id="kwhPrice" value="0.2154" step="0.0001" min="0" oninput="calculateCosts()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Consumo Impresora -->
+                    <div>
+                        <label for="printerPower" class="block text-xs font-medium text-slate-400 mb-1.5">Consumo Medio Impresora (kW)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-sm"><i class="fa-solid fa-bolt text-xs"></i></span>
+                            <input type="number" id="printerPower" value="0.2" step="0.01" min="0" oninput="calculateCosts()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Precio Filamento -->
+                    <div>
+                        <label for="filamentPrice" class="block text-xs font-medium text-slate-400 mb-1.5">Precio del Filamento (€/kg)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-sm">€</span>
+                            <input type="number" id="filamentPrice" value="20.00" step="0.1" min="0" oninput="calculateCosts()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Amortización / Desgaste -->
+                    <div>
+                        <label for="depreciation" class="block text-xs font-medium text-slate-400 mb-1.5">Coste Amortización/Desgaste (€/h)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-sm">€</span>
+                            <input type="number" id="depreciation" value="0.20" step="0.01" min="0" oninput="calculateCosts()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Right Column: Results (5 cols on lg) -->
+        <div class="lg:col-span-5 space-y-6">
+
+            <!-- Card: Desglose de Resultados -->
+            <section class="bg-gradient-to-b from-slate-900 to-slate-850 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="flex items-center justify-between mb-6 border-b border-slate-800/80 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="text-emerald-400"><i class="fa-solid fa-chart-pie text-lg"></i></div>
+                        <h2 class="text-base font-semibold text-white">Desglose de Costes</h2>
+                    </div>
+                    <span id="displayJobTitleBadge" class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-lg font-medium truncate max-w-[150px]">Soporte Auriculares V1</span>
+                </div>
+
+                <!-- Coste Total Destacado -->
+                <div class="bg-slate-950/60 border border-emerald-500/30 rounded-xl p-5 text-center mb-6 shadow-inner relative">
+                    <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold block mb-1">Coste Total Estimado</span>
+                    <div class="text-4xl font-black text-white tracking-tight" id="totalCostDisplay">0.00 €</div>
+                </div>
+
+                <!-- Items de Desglose -->
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between p-3 bg-slate-950/40 rounded-xl border border-slate-800/50">
+                        <div class="flex items-center space-x-3 text-slate-300 text-sm">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-xs">
+                                <i class="fa-solid fa-circle-dot"></i>
+                            </div>
+                            <span>Filamento</span>
+                        </div>
+                        <span class="font-semibold text-white text-sm" id="filamentCostDisplay">0.00 €</span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 bg-slate-950/40 rounded-xl border border-slate-800/50">
+                        <div class="flex items-center space-x-3 text-slate-300 text-sm">
+                            <div class="w-8 h-8 rounded-lg bg-yellow-500/10 flex items-center justify-center text-yellow-400 text-xs">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <span>Electricidad</span>
+                        </div>
+                        <span class="font-semibold text-white text-sm" id="electricityCostDisplay">0.00 €</span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 bg-slate-950/40 rounded-xl border border-slate-800/50">
+                        <div class="flex items-center space-x-3 text-slate-300 text-sm">
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 text-xs">
+                                <i class="fa-solid fa-wrench"></i>
+                            </div>
+                            <span>Amortización / Desgaste</span>
+                        </div>
+                        <span class="font-semibold text-white text-sm" id="depreciationCostDisplay">0.00 €</span>
+                    </div>
+                </div>
+
+                <!-- Resumen extra de tiempo y gramos -->
+                <div class="mt-6 pt-4 border-t border-slate-800/80 space-y-2 text-xs text-slate-400 mb-5">
+                    <div class="flex justify-between items-center">
+                        <span>Tiempo total de impresión:</span>
+                        <span id="totalTimeDisplay" class="font-medium text-slate-200">6h 30m</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>Gramos de filamento:</span>
+                        <span id="totalFilamentDisplay" class="font-medium text-slate-200">125 g</span>
+                    </div>
+                </div>
+
+                <!-- Botón Generar Imagen PNG -->
+                <button onclick="generateAndCopyImage()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-900/30 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-image"></i>
+                    <span>Copiar Tarjeta PNG al Portapapeles</span>
+                </button>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Modal para Cargar Proyectos -->
+    <div id="loadModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-base flex items-center space-x-2">
+                    <i class="fa-solid fa-folder-open text-emerald-400"></i>
+                    <span>Proyectos Guardados</span>
+                </h3>
+                <button onclick="closeLoadModal()" class="text-slate-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="savedProjectsList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                <!-- Se inyecta por JS -->
+            </div>
+            <div class="mt-5 text-center">
+                <button onclick="closeLoadModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2 rounded-xl text-xs transition-colors">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Elemento Oculto para Renderizar la Tarjeta PNG con fondo sólido exacto #0f172a -->
+    <div style="position: absolute; left: -9999px; top: -9999px;">
+        <div id="exportCard" style="background-color: #0f172a;" class="text-slate-100 p-8 rounded-2xl w-[500px] border border-slate-800 font-sans">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-emerald-500/10 text-emerald-400 p-2.5 rounded-xl border border-emerald-500/20">
+                        <i class="fa-solid fa-cube text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-white">PrintCost 3D - Resumen</h2>
+                        <p class="text-xs text-slate-400">Desglose oficial de costes</p>
+                    </div>
+                </div>
+                <div id="exportDate" class="text-xs text-slate-400"></div>
+            </div>
+
+            <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800 mb-5">
+                <span class="text-xs text-slate-400 block mb-0.5">Trabajo de Impresión:</span>
+                <span id="exportProjectName" class="text-lg font-bold text-white"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/80">
+                    <span class="text-xs text-slate-400 block mb-1">Filamento Consumido</span>
+                    <span id="exportFilamentWeight" class="text-sm font-semibold text-slate-200"></span>
+                </div>
+                <div class="bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/80">
+                    <span class="text-xs text-slate-400 block mb-1">Tiempo Estimado</span>
+                    <span id="exportTotalTime" class="text-sm font-semibold text-slate-200"></span>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 mb-6 text-sm">
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Coste de Filamento:</span>
+                    <span id="exportFilamentCost" class="font-medium text-white"></span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Coste de Electricidad:</span>
+                    <span id="exportElectricityCost" class="font-medium text-white"></span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+                    <span class="text-slate-400">Amortización / Desgaste:</span>
+                    <span id="exportDepreciationCost" class="font-medium text-white"></span>
+                </div>
+            </div>
+
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center">
+                <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold block mb-1">Coste Total Estimado</span>
+                <div id="exportTotalCost" class="text-3xl font-black text-white"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación flotante de éxito/copiado -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-2 text-sm transition-all transform translate-y-20 opacity-0 z-50">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">¡Acción realizada con éxito!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-xs text-slate-500 border-t border-slate-900 mt-auto">
+        <p>Calculadora de Costes 3D &bull; Diseñada con Tailwind CSS</p>
+    </footer>
+
+    <!-- JavaScript para la lógica completa -->
+    <script>
+        function calculateCosts() {
+            const kwhPrice = parseFloat(document.getElementById('kwhPrice').value) || 0;
+            const printerPower = parseFloat(document.getElementById('printerPower').value) || 0;
+            const filamentPrice = parseFloat(document.getElementById('filamentPrice').value) || 0;
+            const depreciationRate = parseFloat(document.getElementById('depreciation').value) || 0;
+
+            const filamentWeight = parseFloat(document.getElementById('filamentWeight').value) || 0;
+            const printHours = parseFloat(document.getElementById('printHours').value) || 0;
+            const printMinutes = parseFloat(document.getElementById('printMinutes').value) || 0;
+            const projectName = document.getElementById('projectName').value || 'Sin nombre';
+
+            const totalHours = printHours + (printMinutes / 60);
+
+            const filamentCost = (filamentPrice / 1000) * filamentWeight;
+            const electricityCost = printerPower * totalHours * kwhPrice;
+            const depreciationCost = depreciationRate * totalHours;
+            const totalCost = filamentCost + electricityCost + depreciationCost;
+
+            // Actualizar interfaz
+            document.getElementById('filamentCostDisplay').textContent = filamentCost.toFixed(2) + ' €';
+            document.getElementById('electricityCostDisplay').textContent = electricityCost.toFixed(2) + ' €';
+            document.getElementById('depreciationCostDisplay').textContent = depreciationCost.toFixed(2) + ' €';
+            document.getElementById('totalCostDisplay').textContent = totalCost.toFixed(2) + ' €';
+
+            const timeStr = `${Math.floor(totalHours)}h ${Math.round((totalHours % 1) * 60)}m`;
+            document.getElementById('totalTimeDisplay').textContent = timeStr;
+            document.getElementById('totalFilamentDisplay').textContent = filamentWeight + ' g';
+            document.getElementById('displayJobTitleBadge').textContent = projectName;
+        }
+
+        function resetValues() {
+            document.getElementById('projectName').value = 'Nuevo Proyecto';
+            document.getElementById('kwhPrice').value = 0.2154;
+            document.getElementById('printerPower').value = 0.2;
+            document.getElementById('filamentPrice').value = 20.00;
+            document.getElementById('depreciation').value = 0.20;
+            document.getElementById('filamentWeight').value = 125;
+            document.getElementById('printHours').value = 6;
+            document.getElementById('printMinutes').value = 30;
+            calculateCosts();
+            showToast('Valores restaurados');
+        }
+
+        // Sistema de Guardado y Carga de Proyectos con localStorage
+        function saveProject() {
+            const name = document.getElementById('projectName').value.trim() || 'Proyecto sin nombre';
+            const projectData = {
+                name: name,
+                kwhPrice: document.getElementById('kwhPrice').value,
+                printerPower: document.getElementById('printerPower').value,
+                filamentPrice: document.getElementById('filamentPrice').value,
+                depreciation: document.getElementById('depreciation').value,
+                filamentWeight: document.getElementById('filamentWeight').value,
+                printHours: document.getElementById('printHours').value,
+                printMinutes: document.getElementById('printMinutes').value,
+                updatedAt: new Date().toLocaleDateString()
+            };
+
+            let savedProjects = JSON.parse(localStorage.getItem('printCost3d_projects') || '{}');
+            savedProjects[name] = projectData;
+            localStorage.setItem('printCost3d_projects', JSON.stringify(savedProjects));
+            showToast(`Proyecto "${name}" guardado correctamente`);
+        }
+
+        function openLoadModal() {
+            const listContainer = document.getElementById('savedProjectsList');
+            listContainer.innerHTML = '';
+            let savedProjects = JSON.parse(localStorage.getItem('printCost3d_projects') || '{}');
+            const keys = Object.keys(savedProjects);
+
+            if (keys.length === 0) {
+                listContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No hay proyectos guardados todavía.</p>';
+            } else {
+                keys.forEach(key => {
+                    const proj = savedProjects[key];
+                    const item = document.createElement('div');
+                    item.className = 'flex items-center justify-between p-3 bg-slate-950/60 rounded-xl border border-slate-800 hover:border-emerald-500/40 transition-colors';
+                    item.innerHTML = `
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">${proj.name}</h4>
+                            <span class="text-[11px] text-slate-400">Actualizado: ${proj.updatedAt || 'N/A'}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="loadProject('${key}')" class="bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Cargar</button>
+                            <button onclick="deleteProject('${key}')" class="text-slate-500 hover:text-red-400 p-1.5 transition-colors"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            }
+            document.getElementById('loadModal').classList.remove('hidden');
+        }
+
+        function closeLoadModal() {
+            document.getElementById('loadModal').classList.add('hidden');
+        }
+
+        function loadProject(name) {
+            let savedProjects = JSON.parse(localStorage.getItem('printCost3d_projects') || '{}');
+            const proj = savedProjects[name];
+            if (proj) {
+                document.getElementById('projectName').value = proj.name;
+                document.getElementById('kwhPrice').value = proj.kwhPrice;
+                document.getElementById('printerPower').value = proj.printerPower;
+                document.getElementById('filamentPrice').value = proj.filamentPrice;
+                document.getElementById('depreciation').value = proj.depreciation;
+                document.getElementById('filamentWeight').value = proj.filamentWeight;
+                document.getElementById('printHours').value = proj.printHours;
+                document.getElementById('printMinutes').value = proj.printMinutes;
+                calculateCosts();
+                closeLoadModal();
+                showToast(`Proyecto "${name}" cargado`);
+            }
+        }
+
+        function deleteProject(name) {
+            let savedProjects = JSON.parse(localStorage.getItem('printCost3d_projects') || '{}');
+            delete savedProjects[name];
+            localStorage.setItem('printCost3d_projects', JSON.stringify(savedProjects));
+            openLoadModal();
+            showToast(`Proyecto eliminado`);
+        }
+
+        // Generar y Copiar Imagen PNG con fondo sólido integrado para evitar esquinas blancas
+        async function generateAndCopyImage() {
+            // Sincronizar datos con la tarjeta oculta
+            document.getElementById('exportProjectName').textContent = document.getElementById('projectName').value || 'Sin nombre';
+            document.getElementById('exportFilamentWeight').textContent = document.getElementById('filamentWeight').value + ' gramos';
+            document.getElementById('exportTotalTime').textContent = document.getElementById('totalTimeDisplay').textContent;
+            document.getElementById('exportFilamentCost').textContent = document.getElementById('filamentCostDisplay').textContent;
+            document.getElementById('exportElectricityCost').textContent = document.getElementById('electricityCostDisplay').textContent;
+            document.getElementById('exportDepreciationCost').textContent = document.getElementById('depreciationCostDisplay').textContent;
+            document.getElementById('exportTotalCost').textContent = document.getElementById('totalCostDisplay').textContent;
+            document.getElementById('exportDate').textContent = new Date().toLocaleDateString();
+
+            const card = document.getElementById('exportCard');
+
+            try {
+                const canvas = await html2canvas(card, {
+                    scale: 2,
+                    backgroundColor: '#0f172a', // Fondo opaco sólido del mismo tono que la tarjeta para eliminar esquinas blancas
+                    logging: false
+                });
+
+                canvas.toBlob(async (blob) => {
+                    try {
+                        await navigator.clipboard.write([
+                            new ClipboardItem({ 'image/png': blob })
+                        ]);
+                        showToast('¡Tarjeta PNG copiada al portapapeles!');
+                    } catch (err) {
+                        const link = document.createElement('a');
+                        link.download = `${document.getElementById('projectName').value || 'coste_impresion'}_desglose.png`;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                        showToast('Imagen PNG descargada (portapapeles protegido)');
+                    }
+                });
+            } catch (error) {
+                showToast('Error al generar la imagen');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        window.onload = calculateCosts;
+    </script>
+</body>
+</html>
