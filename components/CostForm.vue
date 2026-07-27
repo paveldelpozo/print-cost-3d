@@ -38,6 +38,8 @@ function handleSave() {
         </div>
       </div>
 
+      <PrinterSelector />
+
       <MaterialSelector />
 
       <div>

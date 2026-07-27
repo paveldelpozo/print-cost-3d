@@ -3,7 +3,7 @@ import type { ProjectData, DefaultsConfig } from '~/types/project'
 import { calculateCosts } from '~/lib/calculator'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 import { MATERIALS } from '~/lib/materials'
-import type { Material } from '~/lib/materials'
+import { PRINTERS } from '~/lib/printers'
 
 export const useCostStore = defineStore('cost', () => {
   const projectName = ref('Soporte Auriculares V1')
@@ -16,11 +16,22 @@ export const useCostStore = defineStore('cost', () => {
   const printMinutes = ref(30)
   const selectedMaterial = ref<string>('pla')
 
+  const selectedPrinter = ref<string>('ender3')
+
   function setMaterial(id: string) {
     selectedMaterial.value = id
     const mat = MATERIALS.find(m => m.id === id)
     if (mat) {
       filamentPrice.value = mat.pricePerKg
+    }
+  }
+
+  function setPrinter(id: string) {
+    selectedPrinter.value = id
+    const p = PRINTERS.find(p => p.id === id)
+    if (p) {
+      printerPower.value = p.power
+      kwhPrice.value = p.kwhPrice
     }
   }
 
@@ -130,6 +141,8 @@ export const useCostStore = defineStore('cost', () => {
     printMinutes,
     selectedMaterial,
     setMaterial,
+    selectedPrinter,
+    setPrinter,
     breakdown,
     totalTimeDisplay,
     resetValues,
