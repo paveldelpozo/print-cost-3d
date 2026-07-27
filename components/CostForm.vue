@@ -40,24 +40,7 @@ function handleSave() {
 
       <PrinterSelector />
 
-      <MaterialSelector />
-
-      <div>
-        <label for="filamentWeight" class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Peso de la Pieza (Gramos)</label>
-        <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[var(--text-subtle)] text-sm">
-            <ScaleIcon class="w-3.5 h-3.5" />
-          </span>
-          <input
-            id="filamentWeight"
-            v-model.number="store.filamentWeight"
-            type="number"
-            step="1"
-            min="0"
-            class="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl pl-8 pr-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
-          />
-        </div>
-      </div>
+      <MultiMaterialInput />
 
       <div class="grid grid-cols-2 gap-4">
         <div>
@@ -134,5 +117,5 @@ function handleSave() {
 </template>
 
 <script lang="ts">
-import { ScaleIcon, ClockIcon, PercentBadgeIcon, CubeIcon } from '@heroicons/vue/24/outline'
+import { ClockIcon, PercentBadgeIcon, CubeIcon } from '@heroicons/vue/24/outline'
 </script>

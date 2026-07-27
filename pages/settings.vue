@@ -2,11 +2,14 @@
 import { Cog6ToothIcon } from '@heroicons/vue/24/outline'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 
+const store = useCostStore()
 const { showToast } = useToast()
 
 const defaults = reactive({ ...DEFAULT_TARIFFS })
 
 onMounted(() => {
+  store.initPrinterProfiles()
+
   const saved: Record<string, number> = JSON.parse(
     localStorage.getItem(STORAGE_KEYS.DEFAULTS) || 'null',
   )
@@ -84,5 +87,7 @@ function handleResetDefaults() {
         </button>
       </div>
     </section>
+
+    <PrinterSettings />
   </div>
 </template>

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { CheckCircleIcon } from '@heroicons/vue/20/solid'
-import { PRINTERS } from '~/lib/printers'
 
 const store = useCostStore()
 
-const showCustom = computed(() => store.selectedPrinter === 'custom_printer')
+const showCustom = computed(() => store.selectedPrinterId === 'custom_printer')
 </script>
 
 <template>
@@ -12,12 +11,12 @@ const showCustom = computed(() => store.selectedPrinter === 'custom_printer')
     <label class="block text-xs font-medium text-[var(--text-muted)] mb-2">Impresora</label>
     <div class="grid grid-cols-2 gap-2">
       <button
-        v-for="p in PRINTERS"
+        v-for="p in store.printerProfiles"
         :key="p.id"
         @click="store.setPrinter(p.id)"
         :class="[
           'relative flex flex-col items-start p-4 rounded-xl border text-left transition-all',
-          store.selectedPrinter === p.id
+          store.selectedPrinterId === p.id
             ? 'border-emerald-500 bg-emerald-500/10 shadow-sm'
             : 'border-[var(--border-default)] bg-[var(--bg-input)] hover:border-slate-500',
         ]"
@@ -25,7 +24,7 @@ const showCustom = computed(() => store.selectedPrinter === 'custom_printer')
         <div class="flex items-center justify-between w-full mb-1">
           <span class="text-sm font-semibold text-[var(--text-primary)]">{{ p.name }}</span>
           <CheckCircleIcon
-            v-if="store.selectedPrinter === p.id"
+            v-if="store.selectedPrinterId === p.id"
             class="w-4 h-4 text-emerald-400"
           />
         </div>

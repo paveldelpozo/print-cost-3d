@@ -53,7 +53,14 @@ const { generateAndCopyImage } = useExport()
           <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-xs">
             <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="5" /></svg>
           </div>
-          <span>Filamento</span>
+          <div>
+            <span>Filamento</span>
+            <div class="text-[10px] text-[var(--text-muted)] space-y-0.5 mt-0.5">
+              <div v-for="item in store.breakdown.filamentBreakdown" :key="item.materialId">
+                {{ item.name }}: {{ item.weight }}g · {{ item.cost.toFixed(2) }} €
+              </div>
+            </div>
+          </div>
         </div>
         <span class="font-semibold text-[var(--text-primary)] text-sm">{{ store.breakdown.filamentCost.toFixed(2) }} €</span>
       </div>
@@ -86,7 +93,7 @@ const { generateAndCopyImage } = useExport()
       </div>
       <div class="flex justify-between items-center">
         <span>Gramos de filamento:</span>
-        <span class="font-medium text-[var(--text-secondary)]">{{ store.filamentWeight }} g</span>
+        <span class="font-medium text-[var(--text-secondary)]">{{ store.totalFilamentWeight }} g</span>
       </div>
     </div>
 

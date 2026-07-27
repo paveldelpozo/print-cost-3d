@@ -1,10 +1,25 @@
+export interface MaterialEntry {
+  materialId: string
+  weight: number
+  pricePerKg: number
+}
+
+export interface PrinterProfile {
+  id: string
+  name: string
+  power: number
+  kwhPrice: number
+  depreciation: number
+  description: string
+}
+
 export interface ProjectData {
   name: string
-  kwhPrice: number
+  printerId: string
   printerPower: number
-  filamentPrice: number
+  kwhPrice: number
   depreciation: number
-  filamentWeight: number
+  materials: MaterialEntry[]
   printHours: number
   printMinutes: number
   margin: number
@@ -14,6 +29,7 @@ export interface ProjectData {
 
 export interface CostBreakdown {
   filamentCost: number
+  filamentBreakdown: { materialId: string; name: string; cost: number; weight: number }[]
   electricityCost: number
   depreciationCost: number
   totalCost: number
@@ -27,8 +43,9 @@ export interface CostBreakdown {
 }
 
 export interface DefaultsConfig {
-  kwhPrice: number
+  printerId: string
   printerPower: number
-  filamentPrice: number
+  kwhPrice: number
   depreciation: number
+  materials: MaterialEntry[]
 }

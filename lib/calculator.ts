@@ -1,8 +1,8 @@
-import type { CostBreakdown } from '~/types/project'
+import { MATERIALS } from '~/lib/materials'
+import type { CostBreakdown, MaterialEntry } from '~/types/project'
 
 export interface CostInputs {
-  filamentPrice: number
-  filamentWeight: number
+  materials: MaterialEntry[]
   printerPower: number
   kwhPrice: number
   depreciation: number
@@ -14,10 +14,23 @@ export interface CostInputs {
 
 export function calculateCosts(inputs: CostInputs): CostBreakdown {
   const totalHours = inputs.printHours + inputs.printMinutes / 60
-  const filamentCost = (inputs.filamentPrice / 1000) * inputs.filamentWeight
+
+  let totalFilamentCost = 0
+  const filamentBreakdown = inputs.materials.map((m) => {
+    const cost = (m.pricePerKg / 1000) * m.weight
+    totalFilamentCost += cost
+    const mat = MATERIALS.find(p => p.id === m.materialId)
+    return {
+      materialId: m.materialId,
+      name: mat?.name ?? m.materialId,
+      cost,
+      weight: m.weight,
+    }
+  })
+
   const electricityCost = inputs.printerPower * totalHours * inputs.kwhPrice
   const depreciationCost = inputs.depreciation * totalHours
-  const totalCost = filamentCost + electricityCost + depreciationCost
+  const totalCost = totalFilamentCost + electricityCost + depreciationCost
 
   const marginMultiplier = 1 + inputs.margin / 100
   const totalCostWithMargin = totalCost * marginMultiplier
@@ -27,7 +40,8 @@ export function calculateCosts(inputs: CostInputs): CostBreakdown {
   const batchTotalWithMargin = totalCostWithMargin * qty
 
   return {
-    filamentCost,
+    filamentCost: totalFilamentCost,
+    filamentBreakdown,
     electricityCost,
     depreciationCost,
     totalCost,

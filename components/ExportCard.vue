@@ -3,7 +3,7 @@ const store = useCostStore()
 
 const exportData = computed(() => ({
   projectName: store.projectName || 'Sin nombre',
-  filamentWeight: `${store.filamentWeight} gramos`,
+  filamentWeight: `${store.totalFilamentWeight} gramos`,
   totalTime: store.totalTimeDisplay,
   filamentCost: `${store.breakdown.filamentCost.toFixed(2)} €`,
   electricityCost: `${store.breakdown.electricityCost.toFixed(2)} €`,

@@ -1,56 +1,95 @@
 import { defineStore } from 'pinia'
-import type { ProjectData, DefaultsConfig } from '~/types/project'
+import type { ProjectData, DefaultsConfig, MaterialEntry, PrinterProfile } from '~/types/project'
 import { calculateCosts } from '~/lib/calculator'
 import { sanitizeInput } from '~/lib/validators'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 import { MATERIALS } from '~/lib/materials'
-import { PRINTERS } from '~/lib/printers'
+import { PRINTERS as FALLBACK_PRINTERS } from '~/lib/printers'
+
+const PRINTER_PROFILES_KEY = 'printCost3d_printerProfiles'
 
 export const useCostStore = defineStore('cost', () => {
   const projectName = ref('Soporte Auriculares V1')
-  const kwhPrice = ref(DEFAULT_TARIFFS.kwhPrice)
   const printerPower = ref(DEFAULT_TARIFFS.printerPower)
-  const filamentPrice = ref(DEFAULT_TARIFFS.filamentPrice)
+  const kwhPrice = ref(DEFAULT_TARIFFS.kwhPrice)
   const depreciation = ref(DEFAULT_TARIFFS.depreciation)
-  const filamentWeight = ref(125)
   const printHours = ref(6)
   const printMinutes = ref(30)
   const margin = ref(20)
   const batchQuantity = ref(1)
 
-  watch(filamentWeight, v => { filamentWeight.value = sanitizeInput(v, 0, 99999) })
-  watch(printHours, v => { printHours.value = sanitizeInput(v, 0, 9999) })
-  watch(printMinutes, v => { printMinutes.value = sanitizeInput(v, 0, 59) })
-  watch(kwhPrice, v => { kwhPrice.value = sanitizeInput(v, 0, 10) })
-  watch(printerPower, v => { printerPower.value = sanitizeInput(v, 0, 10) })
-  watch(filamentPrice, v => { filamentPrice.value = sanitizeInput(v, 0, 999) })
-  watch(depreciation, v => { depreciation.value = sanitizeInput(v, 0, 100) })
-  watch(margin, v => { margin.value = sanitizeInput(v, 0, 1000) })
-  watch(batchQuantity, v => { batchQuantity.value = sanitizeInput(v, 1, 99999) })
-  const selectedMaterial = ref<string>('pla')
+  const materials = ref<MaterialEntry[]>([
+    { materialId: 'pla', weight: 125, pricePerKg: 20 },
+  ])
 
-  const selectedPrinter = ref<string>('ender3')
+  const selectedPrinterId = ref<string>('ender3')
 
-  function setMaterial(id: string) {
-    selectedMaterial.value = id
-    const mat = MATERIALS.find(m => m.id === id)
-    if (mat) {
-      filamentPrice.value = mat.pricePerKg
+  const printerProfiles = ref<PrinterProfile[]>([])
+
+  function initPrinterProfiles() {
+    const saved = localStorage.getItem(PRINTER_PROFILES_KEY)
+    if (saved) {
+      try {
+        printerProfiles.value = JSON.parse(saved)
+        return
+      } catch { /* fall through */ }
+    }
+    printerProfiles.value = FALLBACK_PRINTERS.map(p => ({
+      ...p,
+      depreciation: DEFAULT_TARIFFS.depreciation,
+    }))
+  }
+
+  function savePrinterProfiles() {
+    localStorage.setItem(PRINTER_PROFILES_KEY, JSON.stringify(printerProfiles.value))
+  }
+
+  function addPrinterProfile(profile: PrinterProfile) {
+    printerProfiles.value.push(profile)
+    savePrinterProfiles()
+  }
+
+  function updatePrinterProfile(id: string, data: Partial<PrinterProfile>) {
+    const idx = printerProfiles.value.findIndex(p => p.id === id)
+    if (idx !== -1) {
+      printerProfiles.value[idx] = { ...printerProfiles.value[idx], ...data }
+      savePrinterProfiles()
     }
   }
 
-  function setPrinter(id: string) {
-    selectedPrinter.value = id
-    const p = PRINTERS.find(p => p.id === id)
-    if (p) {
-      printerPower.value = p.power
-      kwhPrice.value = p.kwhPrice
+  function removePrinterProfile(id: string) {
+    printerProfiles.value = printerProfiles.value.filter(p => p.id !== id)
+    savePrinterProfiles()
+  }
+
+  function addMaterial(mat?: Partial<MaterialEntry>) {
+    const first = MATERIALS[0]
+    materials.value.push({
+      materialId: mat?.materialId ?? first.id,
+      weight: mat?.weight ?? 100,
+      pricePerKg: mat?.pricePerKg ?? first.pricePerKg,
+    })
+  }
+
+  function removeMaterial(index: number) {
+    if (materials.value.length > 1) {
+      materials.value.splice(index, 1)
     }
   }
+
+  function updateMaterial(index: number, data: Partial<MaterialEntry>) {
+    const m = materials.value[index]
+    if (m) {
+      Object.assign(m, data)
+    }
+  }
+
+  const totalFilamentWeight = computed(() =>
+    materials.value.reduce((sum, m) => sum + m.weight, 0),
+  )
 
   const breakdown = computed(() => calculateCosts({
-    filamentPrice: filamentPrice.value,
-    filamentWeight: filamentWeight.value,
+    materials: materials.value,
     printerPower: printerPower.value,
     kwhPrice: kwhPrice.value,
     depreciation: depreciation.value,
@@ -64,13 +103,27 @@ export const useCostStore = defineStore('cost', () => {
     return `${breakdown.value.totalHours}h ${breakdown.value.totalMinutes}m`
   })
 
+  watch(printHours, v => { printHours.value = sanitizeInput(v, 0, 9999) })
+  watch(printMinutes, v => { printMinutes.value = sanitizeInput(v, 0, 59) })
+  watch(kwhPrice, v => { kwhPrice.value = sanitizeInput(v, 0, 10) })
+  watch(printerPower, v => { printerPower.value = sanitizeInput(v, 0, 10) })
+  watch(depreciation, v => { depreciation.value = sanitizeInput(v, 0, 100) })
+  watch(margin, v => { margin.value = sanitizeInput(v, 0, 1000) })
+  watch(batchQuantity, v => { batchQuantity.value = sanitizeInput(v, 1, 99999) })
+
+  function setPrinter(id: string) {
+    selectedPrinterId.value = id
+    const p = printerProfiles.value.find(p => p.id === id)
+    if (p) {
+      printerPower.value = p.power
+      kwhPrice.value = p.kwhPrice
+      depreciation.value = p.depreciation
+    }
+  }
+
   function resetValues() {
     projectName.value = 'Nuevo Proyecto'
-    kwhPrice.value = DEFAULT_TARIFFS.kwhPrice
-    printerPower.value = DEFAULT_TARIFFS.printerPower
-    filamentPrice.value = DEFAULT_TARIFFS.filamentPrice
-    depreciation.value = DEFAULT_TARIFFS.depreciation
-    filamentWeight.value = 125
+    materials.value = [{ materialId: 'pla', weight: 125, pricePerKg: 20 }]
     printHours.value = 6
     printMinutes.value = 30
     margin.value = 20
@@ -81,11 +134,11 @@ export const useCostStore = defineStore('cost', () => {
     const name = projectName.value.trim() || 'Proyecto sin nombre'
     const projectData: ProjectData = {
       name,
-      kwhPrice: kwhPrice.value,
+      printerId: selectedPrinterId.value,
       printerPower: printerPower.value,
-      filamentPrice: filamentPrice.value,
+      kwhPrice: kwhPrice.value,
       depreciation: depreciation.value,
-      filamentWeight: filamentWeight.value,
+      materials: materials.value.map(m => ({ ...m })),
       printHours: printHours.value,
       printMinutes: printMinutes.value,
       margin: margin.value,
@@ -98,6 +151,7 @@ export const useCostStore = defineStore('cost', () => {
     )
     saved[name] = projectData
     localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(saved))
+    saveDefaults()
     return name
   }
 
@@ -111,11 +165,21 @@ export const useCostStore = defineStore('cost', () => {
     if (!proj) return false
 
     projectName.value = proj.name
-    kwhPrice.value = proj.kwhPrice
+    selectedPrinterId.value = proj.printerId ?? 'ender3'
     printerPower.value = proj.printerPower
-    filamentPrice.value = proj.filamentPrice
+    kwhPrice.value = proj.kwhPrice
     depreciation.value = proj.depreciation
-    filamentWeight.value = proj.filamentWeight
+
+    if (proj.materials && proj.materials.length > 0) {
+      materials.value = proj.materials.map(m => ({ ...m }))
+    } else {
+      materials.value = [{
+        materialId: 'pla',
+        weight: (proj as any).filamentWeight ?? 125,
+        pricePerKg: (proj as any).filamentPrice ?? 20,
+      }]
+    }
+
     printHours.value = proj.printHours
     printMinutes.value = proj.printMinutes
     margin.value = proj.margin ?? 20
@@ -144,40 +208,50 @@ export const useCostStore = defineStore('cost', () => {
       localStorage.getItem(STORAGE_KEYS.DEFAULTS) || 'null',
     )
     if (saved) {
-      kwhPrice.value = saved.kwhPrice
+      selectedPrinterId.value = saved.printerId ?? 'ender3'
       printerPower.value = saved.printerPower
-      filamentPrice.value = saved.filamentPrice
+      kwhPrice.value = saved.kwhPrice
       depreciation.value = saved.depreciation
+      if (saved.materials && saved.materials.length > 0) {
+        materials.value = saved.materials.map(m => ({ ...m }))
+      }
     }
   }
 
   function saveDefaults() {
     const config: DefaultsConfig = {
-      kwhPrice: kwhPrice.value,
+      printerId: selectedPrinterId.value,
       printerPower: printerPower.value,
-      filamentPrice: filamentPrice.value,
+      kwhPrice: kwhPrice.value,
       depreciation: depreciation.value,
+      materials: materials.value.map(m => ({ ...m })),
     }
     localStorage.setItem(STORAGE_KEYS.DEFAULTS, JSON.stringify(config))
   }
 
   return {
     projectName,
-    kwhPrice,
     printerPower,
-    filamentPrice,
+    kwhPrice,
     depreciation,
-    filamentWeight,
     printHours,
     printMinutes,
     margin,
     batchQuantity,
-    selectedMaterial,
-    setMaterial,
-    selectedPrinter,
-    setPrinter,
+    materials,
+    selectedPrinterId,
+    printerProfiles,
+    totalFilamentWeight,
     breakdown,
     totalTimeDisplay,
+    setPrinter,
+    addMaterial,
+    removeMaterial,
+    updateMaterial,
+    initPrinterProfiles,
+    addPrinterProfile,
+    updatePrinterProfile,
+    removePrinterProfile,
     resetValues,
     saveProject,
     getSavedProjects,

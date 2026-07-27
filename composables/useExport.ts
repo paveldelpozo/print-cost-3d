@@ -19,7 +19,7 @@ export function useExport() {
     const dt = card.querySelector('#exportDate')
 
     if (el) el.textContent = store.projectName || 'Sin nombre'
-    if (fw) fw.textContent = `${store.filamentWeight} gramos`
+    if (fw) fw.textContent = `${store.totalFilamentWeight} gramos`
     if (tt) tt.textContent = store.totalTimeDisplay
     if (fc) fc.textContent = `${store.breakdown.filamentCost.toFixed(2)} €`
     if (ec) ec.textContent = `${store.breakdown.electricityCost.toFixed(2)} €`

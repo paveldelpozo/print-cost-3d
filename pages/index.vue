@@ -2,29 +2,9 @@
 const store = useCostStore()
 const { showToast } = useToast()
 
-function handleSave() {
-  const name = store.saveProject()
-  showToast(`Proyecto "${name}" guardado`)
-}
-
-function clearAll() {
-  store.projectName = ''
-  store.filamentWeight = 0
-  store.printHours = 0
-  store.printMinutes = 0
-  store.kwhPrice = 0
-  store.printerPower = 0
-  store.filamentPrice = 0
-  store.depreciation = 0
-  showToast('Campos limpiados')
-}
-
-function loadDefaults() {
-  store.loadDefaults()
-  showToast('Valores por defecto cargados')
-}
-
 onMounted(() => {
+  store.initPrinterProfiles()
+
   function onKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault()
@@ -34,6 +14,27 @@ onMounted(() => {
   document.addEventListener('keydown', onKeydown)
   onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 })
+
+function handleSave() {
+  const name = store.saveProject()
+  showToast(`Proyecto "${name}" guardado`)
+}
+
+function clearAll() {
+  store.projectName = ''
+  store.materials = [{ materialId: 'pla', weight: 125, pricePerKg: 20 }]
+  store.printHours = 0
+  store.printMinutes = 0
+  store.kwhPrice = 0
+  store.printerPower = 0
+  store.depreciation = 0
+  showToast('Campos limpiados')
+}
+
+function loadDefaults() {
+  store.loadDefaults()
+  showToast('Valores por defecto cargados')
+}
 </script>
 
 <template>
