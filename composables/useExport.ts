@@ -7,32 +7,37 @@ export function useExport() {
 
   async function generateAndCopyImage(elementId: string = 'exportCard') {
     const card = document.getElementById(elementId)
-    if (!card) return
+    if (!card) {
+      showToast('Error: no se encontró la tarjeta')
+      return
+    }
 
-    const el = card.querySelector('#exportProjectName')
-    const fw = card.querySelector('#exportFilamentWeight')
-    const tt = card.querySelector('#exportTotalTime')
-    const fc = card.querySelector('#exportFilamentCost')
-    const ec = card.querySelector('#exportElectricityCost')
-    const dc = card.querySelector('#exportDepreciationCost')
-    const tc = card.querySelector('#exportTotalCost')
-    const dt = card.querySelector('#exportDate')
+    let html2canvas: any
+    try {
+      html2canvas = (await import('html2canvas')).default
+    } catch {
+      showToast('Error al cargar la librería de imagen')
+      return
+    }
 
-    if (el) el.textContent = store.projectName || 'Sin nombre'
-    if (fw) fw.textContent = `${store.totalFilamentWeight} gramos`
-    if (tt) tt.textContent = store.totalTimeDisplay
-    if (fc) fc.textContent = `${store.breakdown.filamentCost.toFixed(2)} €`
-    if (ec) ec.textContent = `${store.breakdown.electricityCost.toFixed(2)} €`
-    if (dc) dc.textContent = `${store.breakdown.depreciationCost.toFixed(2)} €`
-    if (tc) tc.textContent = `${store.breakdown.totalCost.toFixed(2)} €`
-    if (dt) dt.textContent = new Date().toLocaleDateString()
+    const parent = card.parentElement
+    const originalStyle = parent?.getAttribute('style')
+
+    if (parent) {
+      parent.style.position = 'fixed'
+      parent.style.left = '0'
+      parent.style.top = '0'
+      parent.style.zIndex = '-1'
+      parent.style.opacity = '0'
+      parent.style.pointerEvents = 'none'
+    }
 
     try {
-      const html2canvas = (await import('html2canvas')).default
-      const canvas = await html2canvas(card as HTMLElement, {
+      const canvas = await html2canvas(card, {
         scale: 2,
         backgroundColor: '#0f172a',
         logging: false,
+        useCORS: true,
       })
 
       canvas.toBlob(async (blob) => {
@@ -50,11 +55,18 @@ export function useExport() {
           link.download = `${store.projectName || 'coste_impresion'}_desglose.png`
           link.href = canvas.toDataURL('image/png')
           link.click()
-          showToast('Imagen PNG descargada (portapapeles protegido)')
+          showToast('Imagen PNG descargada (portapapeles no disponible)')
         }
-      })
-    } catch {
+      }, 'image/png')
+    } catch (e) {
+      console.error('[useExport]', e)
       showToast('Error al generar la imagen')
+    } finally {
+      if (parent && originalStyle !== null) {
+        parent.setAttribute('style', originalStyle)
+      } else if (parent) {
+        parent.removeAttribute('style')
+      }
     }
   }
 
