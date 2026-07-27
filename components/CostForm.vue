@@ -38,8 +38,10 @@ function handleSave() {
         </div>
       </div>
 
+      <MaterialSelector />
+
       <div>
-        <label for="filamentWeight" class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Filamento Consumido (Gramos)</label>
+        <label for="filamentWeight" class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Peso de la Pieza (Gramos)</label>
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[var(--text-subtle)] text-sm">
             <ScaleIcon class="w-3.5 h-3.5" />

@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import type { ProjectData, DefaultsConfig } from '~/types/project'
 import { calculateCosts } from '~/lib/calculator'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
+import { MATERIALS } from '~/lib/materials'
+import type { Material } from '~/lib/materials'
 
 export const useCostStore = defineStore('cost', () => {
   const projectName = ref('Soporte Auriculares V1')
@@ -12,6 +14,15 @@ export const useCostStore = defineStore('cost', () => {
   const filamentWeight = ref(125)
   const printHours = ref(6)
   const printMinutes = ref(30)
+  const selectedMaterial = ref<string>('pla')
+
+  function setMaterial(id: string) {
+    selectedMaterial.value = id
+    const mat = MATERIALS.find(m => m.id === id)
+    if (mat) {
+      filamentPrice.value = mat.pricePerKg
+    }
+  }
 
   const breakdown = computed(() => calculateCosts({
     filamentPrice: filamentPrice.value,
@@ -117,6 +128,8 @@ export const useCostStore = defineStore('cost', () => {
     filamentWeight,
     printHours,
     printMinutes,
+    selectedMaterial,
+    setMaterial,
     breakdown,
     totalTimeDisplay,
     resetValues,
