@@ -8,6 +8,8 @@ export interface CostInputs {
   depreciation: number
   printHours: number
   printMinutes: number
+  margin: number
+  batchQuantity: number
 }
 
 export function calculateCosts(inputs: CostInputs): CostBreakdown {
@@ -17,6 +19,13 @@ export function calculateCosts(inputs: CostInputs): CostBreakdown {
   const depreciationCost = inputs.depreciation * totalHours
   const totalCost = filamentCost + electricityCost + depreciationCost
 
+  const marginMultiplier = 1 + inputs.margin / 100
+  const totalCostWithMargin = totalCost * marginMultiplier
+
+  const qty = Math.max(1, inputs.batchQuantity)
+  const batchTotal = totalCost * qty
+  const batchTotalWithMargin = totalCostWithMargin * qty
+
   return {
     filamentCost,
     electricityCost,
@@ -24,5 +33,10 @@ export function calculateCosts(inputs: CostInputs): CostBreakdown {
     totalCost,
     totalHours: Math.floor(totalHours),
     totalMinutes: Math.round((totalHours % 1) * 60),
+    totalCostWithMargin,
+    batchTotal,
+    batchTotalWithMargin,
+    unitPrice: totalCost,
+    unitPriceWithMargin: totalCostWithMargin,
   }
 }

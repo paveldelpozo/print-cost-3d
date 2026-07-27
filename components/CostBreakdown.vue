@@ -20,10 +20,28 @@ const { generateAndCopyImage } = useExport()
       </span>
     </div>
 
-    <div class="bg-[var(--bg-hover)] border border-emerald-500/30 rounded-xl p-5 text-center mb-6 shadow-inner relative">
+    <div class="bg-[var(--bg-hover)] border border-emerald-500/30 rounded-xl p-5 text-center mb-4 shadow-inner relative">
       <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold block mb-1">Coste Total Estimado</span>
       <div class="text-4xl font-black text-[var(--text-primary)] tracking-tight">
         {{ store.breakdown.totalCost.toFixed(2) }} €
+      </div>
+    </div>
+
+    <div v-if="store.margin > 0 || store.batchQuantity > 1" class="grid grid-cols-2 gap-3 mb-6">
+      <div v-if="store.margin > 0" class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 text-center">
+        <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold block">Precio con {{ store.margin }}% margen</span>
+        <div class="text-xl font-bold text-[var(--text-primary)]">
+          {{ store.breakdown.totalCostWithMargin.toFixed(2) }} €
+        </div>
+      </div>
+      <div v-if="store.batchQuantity > 1" class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 text-center">
+        <span class="text-[10px] uppercase tracking-wider text-blue-400 font-semibold block">Lote de {{ store.batchQuantity }} uds</span>
+        <div class="text-xl font-bold text-[var(--text-primary)]">
+          {{ store.breakdown.batchTotal.toFixed(2) }} €
+        </div>
+        <div v-if="store.margin > 0" class="text-xs text-blue-300 mt-1">
+          {{ store.breakdown.batchTotalWithMargin.toFixed(2) }} € con margen
+        </div>
       </div>
     </div>
 

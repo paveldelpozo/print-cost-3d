@@ -94,10 +94,45 @@ function handleSave() {
           </div>
         </div>
       </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="margin" class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Margen de Beneficio (%)</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[var(--text-subtle)] text-sm">
+              <PercentBadgeIcon class="w-3.5 h-3.5" />
+            </span>
+            <input
+              id="margin"
+              v-model.number="store.margin"
+              type="number"
+              step="1"
+              min="0"
+              class="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl pl-8 pr-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="batchQuantity" class="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Unidades (Lote)</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-[var(--text-subtle)] text-sm">
+              <CubeIcon class="w-3.5 h-3.5" />
+            </span>
+            <input
+              id="batchQuantity"
+              v-model.number="store.batchQuantity"
+              type="number"
+              step="1"
+              min="1"
+              class="w-full bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl pl-8 pr-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 transition-colors"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <script lang="ts">
-import { ScaleIcon, ClockIcon } from '@heroicons/vue/24/outline'
+import { ScaleIcon, ClockIcon, PercentBadgeIcon, CubeIcon } from '@heroicons/vue/24/outline'
 </script>

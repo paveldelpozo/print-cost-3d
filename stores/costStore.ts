@@ -14,6 +14,8 @@ export const useCostStore = defineStore('cost', () => {
   const filamentWeight = ref(125)
   const printHours = ref(6)
   const printMinutes = ref(30)
+  const margin = ref(20)
+  const batchQuantity = ref(1)
   const selectedMaterial = ref<string>('pla')
 
   const selectedPrinter = ref<string>('ender3')
@@ -43,6 +45,8 @@ export const useCostStore = defineStore('cost', () => {
     depreciation: depreciation.value,
     printHours: printHours.value,
     printMinutes: printMinutes.value,
+    margin: margin.value,
+    batchQuantity: batchQuantity.value,
   }))
 
   const totalTimeDisplay = computed(() => {
@@ -58,6 +62,8 @@ export const useCostStore = defineStore('cost', () => {
     filamentWeight.value = 125
     printHours.value = 6
     printMinutes.value = 30
+    margin.value = 20
+    batchQuantity.value = 1
   }
 
   function saveProject(): string {
@@ -71,6 +77,8 @@ export const useCostStore = defineStore('cost', () => {
       filamentWeight: filamentWeight.value,
       printHours: printHours.value,
       printMinutes: printMinutes.value,
+      margin: margin.value,
+      batchQuantity: batchQuantity.value,
       updatedAt: new Date().toLocaleDateString(),
     }
 
@@ -99,6 +107,8 @@ export const useCostStore = defineStore('cost', () => {
     filamentWeight.value = proj.filamentWeight
     printHours.value = proj.printHours
     printMinutes.value = proj.printMinutes
+    margin.value = proj.margin ?? 20
+    batchQuantity.value = proj.batchQuantity ?? 1
     return true
   }
 
@@ -139,6 +149,8 @@ export const useCostStore = defineStore('cost', () => {
     filamentWeight,
     printHours,
     printMinutes,
+    margin,
+    batchQuantity,
     selectedMaterial,
     setMaterial,
     selectedPrinter,

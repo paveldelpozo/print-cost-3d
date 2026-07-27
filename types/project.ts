@@ -7,6 +7,8 @@ export interface ProjectData {
   filamentWeight: number
   printHours: number
   printMinutes: number
+  margin: number
+  batchQuantity: number
   updatedAt: string
 }
 
@@ -17,6 +19,11 @@ export interface CostBreakdown {
   totalCost: number
   totalHours: number
   totalMinutes: number
+  totalCostWithMargin: number
+  batchTotal: number
+  batchTotalWithMargin: number
+  unitPrice: number
+  unitPriceWithMargin: number
 }
 
 export interface DefaultsConfig {
