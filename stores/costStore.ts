@@ -116,24 +116,6 @@ export const useCostStore = defineStore('cost', () => {
     localStorage.setItem(DEFAULTS_KEY, JSON.stringify(config))
   }
 
-  function applyProjectToForm(data: Partial<{
-    kwhPrice: number
-    printerPower: number
-    filamentPrice: number
-    depreciation: number
-    filamentWeight: number
-    printHours: number
-    printMinutes: number
-  }>) {
-    if (data.kwhPrice !== undefined) kwhPrice.value = data.kwhPrice
-    if (data.printerPower !== undefined) printerPower.value = data.printerPower
-    if (data.filamentPrice !== undefined) filamentPrice.value = data.filamentPrice
-    if (data.depreciation !== undefined) depreciation.value = data.depreciation
-    if (data.filamentWeight !== undefined) filamentWeight.value = data.filamentWeight
-    if (data.printHours !== undefined) printHours.value = data.printHours
-    if (data.printMinutes !== undefined) printMinutes.value = data.printMinutes
-  }
-
   return {
     projectName,
     kwhPrice,
@@ -152,6 +134,5 @@ export const useCostStore = defineStore('cost', () => {
     deleteProject,
     loadDefaults,
     saveDefaults,
-    applyProjectToForm,
   }
 })
