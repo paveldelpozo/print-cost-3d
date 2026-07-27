@@ -1,4 +1,6 @@
 <script setup lang="ts">
+useHead({ title: 'PrintCost 3D — Ajustes' })
+
 import { CurrencyEuroIcon, PrinterIcon, BeakerIcon } from '@heroicons/vue/24/outline'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 

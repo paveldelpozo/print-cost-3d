@@ -14,6 +14,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      title: 'PrintCost 3D',
       script: [
         {
           innerHTML: `

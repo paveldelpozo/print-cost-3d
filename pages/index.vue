@@ -1,4 +1,6 @@
 <script setup lang="ts">
+useHead({ title: 'PrintCost 3D — Calculadora' })
+
 const store = useCostStore()
 const { showToast } = useToast()
 
