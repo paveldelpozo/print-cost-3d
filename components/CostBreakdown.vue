@@ -45,6 +45,8 @@ const { generateAndCopyImage } = useExport()
       </div>
     </div>
 
+    <CostChart />
+
     <div class="space-y-3.5">
       <div class="flex items-center justify-between p-3 bg-[var(--bg-hover)] rounded-xl border border-[var(--border-subtle)]">
         <div class="flex items-center space-x-3 text-[var(--text-secondary)] text-sm">
