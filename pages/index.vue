@@ -2,6 +2,11 @@
 const store = useCostStore()
 const { showToast } = useToast()
 
+function handleSave() {
+  const name = store.saveProject()
+  showToast(`Proyecto "${name}" guardado`)
+}
+
 function clearAll() {
   store.projectName = ''
   store.filamentWeight = 0
@@ -18,6 +23,17 @@ function loadDefaults() {
   store.loadDefaults()
   showToast('Valores por defecto cargados')
 }
+
+onMounted(() => {
+  function onKeydown(e: KeyboardEvent) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault()
+      handleSave()
+    }
+  }
+  document.addEventListener('keydown', onKeydown)
+  onUnmounted(() => document.removeEventListener('keydown', onKeydown))
+})
 </script>
 
 <template>

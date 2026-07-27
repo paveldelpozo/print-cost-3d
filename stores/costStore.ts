@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import type { ProjectData, DefaultsConfig } from '~/types/project'
 import { calculateCosts } from '~/lib/calculator'
+import { sanitizeInput } from '~/lib/validators'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 import { MATERIALS } from '~/lib/materials'
 import { PRINTERS } from '~/lib/printers'
@@ -14,6 +15,16 @@ export const useCostStore = defineStore('cost', () => {
   const filamentWeight = ref(125)
   const printHours = ref(6)
   const printMinutes = ref(30)
+
+  watch(filamentWeight, v => { filamentWeight.value = sanitizeInput(v, 0, 99999) })
+  watch(printHours, v => { printHours.value = sanitizeInput(v, 0, 9999) })
+  watch(printMinutes, v => { printMinutes.value = sanitizeInput(v, 0, 59) })
+  watch(kwhPrice, v => { kwhPrice.value = sanitizeInput(v, 0, 10) })
+  watch(printerPower, v => { printerPower.value = sanitizeInput(v, 0, 10) })
+  watch(filamentPrice, v => { filamentPrice.value = sanitizeInput(v, 0, 999) })
+  watch(depreciation, v => { depreciation.value = sanitizeInput(v, 0, 100) })
+  watch(margin, v => { margin.value = sanitizeInput(v, 0, 1000) })
+  watch(batchQuantity, v => { batchQuantity.value = sanitizeInput(v, 1, 99999) })
   const margin = ref(20)
   const batchQuantity = ref(1)
   const selectedMaterial = ref<string>('pla')
