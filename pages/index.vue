@@ -7,6 +7,7 @@ const { showToast } = useToast()
 onMounted(() => {
   store.initPrinterProfiles()
   store.initMaterialProfiles()
+  store.initFilamentData()
 
   function onKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {

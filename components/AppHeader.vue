@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CubeIcon, FolderOpenIcon, Cog6ToothIcon } from '@heroicons/vue/24/outline'
+import { CubeIcon, FolderOpenIcon, Cog6ToothIcon, SwatchIcon } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
 
@@ -40,6 +40,14 @@ function navClass(path: string) {
         >
           <FolderOpenIcon class="w-3.5 h-3.5" />
           <span>Proyectos</span>
+        </NuxtLink>
+
+        <NuxtLink
+          to="/filamentos"
+          :class="`text-xs px-3 py-2 rounded-lg transition-all border flex items-center space-x-1.5 ${navClass('/filamentos')}`"
+        >
+          <SwatchIcon class="w-3.5 h-3.5" />
+          <span class="hidden sm:inline">Filamentos</span>
         </NuxtLink>
 
         <NuxtLink

@@ -56,7 +56,7 @@ const { generateAndCopyImage } = useExport()
           <div>
             <span>Filamento</span>
             <div class="text-[10px] text-[var(--text-muted)] space-y-0.5 mt-0.5">
-              <div v-for="item in store.breakdown.filamentBreakdown" :key="item.materialId">
+              <div v-for="(item, i) in store.breakdown.filamentBreakdown" :key="i">
                 {{ item.name }}: {{ item.weight }}g · {{ item.cost.toFixed(2) }} €
               </div>
             </div>

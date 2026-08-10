@@ -16,6 +16,14 @@
 - [x] **Atajo Ctrl+Enter** — Guardar proyecto
 - [x] **Confirmación antes de eliminar** — Modal en ProjectList
 - [x] **Migrar a Nuxt 4** — v4.5.0 + Pinia v4
+- [x] **Multi-material** — Varios filamentos en un mismo proyecto (ej. PLA + PVA) con pesos individuales
+- [x] **Precio por carrete** — Precio del carrete + peso real → coste por gramo en `€/kg`
+- [x] **Perfiles de material editables** — CRUD propio en Ajustes
+- [x] **Gestor de filamentos** — Página `/filamentos` con stock, marca, código, material, tipo, color y enlace
+- [x] **Histórico de precios** — Registro de fecha/precio/unidades al añadir stock
+- [x] **Descuento de stock** — Confirmación al elegir un filamento en el proyecto para restar los gramos usados
+- [x] **CRUD de marcas y tipos** — Gestores en Ajustes
+- [x] **Menú lateral vertical en Ajustes** — Navegación en columna izquierda
 
 ## ⏳ Pendiente
 
@@ -23,8 +31,6 @@
 
 - [ ] **Historial de proyectos** — Al guardar, mantener versión anterior para comparar evolución de costes
 - [ ] **Multi-moneda** — Selector EUR/USD/GBP con `Intl.NumberFormat` y tipo de cambio configurable
-- [ ] **Multi-material** — Varios filamentos en un mismo proyecto (ej. PLA + PVA) con pesos individuales
-- [ ] **Precio por carrete** — Indicar precio del carrete completo y su peso para calcular coste real por gramo
 
 ### Técnicas
 

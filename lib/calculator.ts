@@ -21,8 +21,8 @@ export function calculateCosts(inputs: CostInputs): CostBreakdown {
     totalFilamentCost += cost
     const mat = MATERIALS.find(p => p.id === m.materialId)
     return {
-      materialId: m.materialId,
-      name: mat?.name ?? m.materialId,
+      materialId: m.materialId ?? '',
+      name: m.label || mat?.name || m.materialId,
       cost,
       weight: m.weight,
     }

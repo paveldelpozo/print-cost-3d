@@ -1,14 +1,48 @@
 import { defineStore } from 'pinia'
-import type { ProjectData, DefaultsConfig, MaterialEntry, PrinterProfile } from '~/types/project'
+import type {
+  ProjectData,
+  DefaultsConfig,
+  MaterialEntry,
+  PrinterProfile,
+  Filament,
+  FilamentPriceEntry,
+  Brand,
+  FilamentType,
+} from '~/types/project'
 import { calculateCosts } from '~/lib/calculator'
 import { sanitizeInput } from '~/lib/validators'
 import { STORAGE_KEYS, DEFAULT_TARIFFS } from '~/lib/constants'
 import { MATERIALS as FALLBACK_MATERIALS } from '~/lib/materials'
 import { PRINTERS as FALLBACK_PRINTERS } from '~/lib/printers'
+import { DEFAULT_BRANDS, DEFAULT_TYPES } from '~/lib/filaments'
 import type { Material } from '~/lib/materials'
 
-const PRINTER_PROFILES_KEY = 'printCost3d_printerProfiles'
-const MATERIAL_PROFILES_KEY = 'printCost3d_materialProfiles'
+const PRINTER_PROFILES_KEY = STORAGE_KEYS.PRINTER_PROFILES
+const MATERIAL_PROFILES_KEY = STORAGE_KEYS.MATERIAL_PROFILES
+
+const FILAMENTS_KEY = STORAGE_KEYS.FILAMENTS
+const BRANDS_KEY = STORAGE_KEYS.BRANDS
+const TYPES_KEY = STORAGE_KEYS.TYPES
+
+function safeParse<T>(raw: string | null, fallback: T): T {
+  if (!raw) return fallback
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return fallback
+  }
+}
+
+function normalizeMaterial(m: Partial<MaterialEntry>): MaterialEntry {
+  const fallback = FALLBACK_MATERIALS.find(mat => mat.id === m.materialId)
+  return {
+    filamentId: m.filamentId ?? '',
+    materialId: m.materialId ?? fallback?.id ?? 'pla',
+    label: m.label || fallback?.name || 'PLA',
+    weight: m.weight ?? 125,
+    pricePerKg: m.pricePerKg ?? fallback?.pricePerKg ?? 20,
+  }
+}
 
 export const useCostStore = defineStore('cost', () => {
   const projectName = ref('Soporte Auriculares V1')
@@ -21,12 +55,15 @@ export const useCostStore = defineStore('cost', () => {
   const batchQuantity = ref(1)
 
   const materials = ref<MaterialEntry[]>([
-    { materialId: 'pla', weight: 125, pricePerKg: 20 },
+    { filamentId: '', materialId: 'pla', label: 'PLA', weight: 125, pricePerKg: 20 },
   ])
 
   const selectedPrinterId = ref<string>('ender3')
   const printerProfiles = ref<PrinterProfile[]>([])
   const materialProfiles = ref<Material[]>([])
+  const filaments = ref<Filament[]>([])
+  const brands = ref<Brand[]>([])
+  const types = ref<FilamentType[]>([])
 
   function initPrinterProfiles() {
     const saved = localStorage.getItem(PRINTER_PROFILES_KEY)
@@ -97,11 +134,120 @@ export const useCostStore = defineStore('cost', () => {
     saveMaterialProfiles()
   }
 
+  function initFilamentData() {
+    const savedFilaments = localStorage.getItem(FILAMENTS_KEY)
+    filaments.value = savedFilaments ? safeParse(savedFilaments, []) : []
+
+    const savedBrands = localStorage.getItem(BRANDS_KEY)
+    brands.value = savedBrands ? safeParse(savedBrands, []) : [...DEFAULT_BRANDS]
+
+    const savedTypes = localStorage.getItem(TYPES_KEY)
+    types.value = savedTypes ? safeParse(savedTypes, []) : [...DEFAULT_TYPES]
+  }
+
+  function saveFilaments() {
+    localStorage.setItem(FILAMENTS_KEY, JSON.stringify(filaments.value))
+  }
+
+  function saveBrands() {
+    localStorage.setItem(BRANDS_KEY, JSON.stringify(brands.value))
+  }
+
+  function saveTypes() {
+    localStorage.setItem(TYPES_KEY, JSON.stringify(types.value))
+  }
+
+  function addFilament(fil: Filament) {
+    filaments.value.push(fil)
+    saveFilaments()
+  }
+
+  function updateFilament(id: string, data: Partial<Filament>) {
+    const idx = filaments.value.findIndex(f => f.id === id)
+    if (idx !== -1) {
+      filaments.value[idx] = { ...filaments.value[idx], ...data }
+      saveFilaments()
+    }
+  }
+
+  function removeFilament(id: string) {
+    filaments.value = filaments.value.filter(f => f.id !== id)
+    saveFilaments()
+  }
+
+  function addStock(id: string, units: number, price: number) {
+    const fil = filaments.value.find(f => f.id === id)
+    if (fil) {
+      fil.stock += Math.max(0, units) * fil.reelWeight
+      const entry: FilamentPriceEntry = {
+        date: new Date().toISOString(),
+        price: Math.max(0, price),
+        units: Math.max(0, units),
+      }
+      fil.priceHistory = fil.priceHistory || []
+      fil.priceHistory.push(entry)
+      fil.price = Math.max(0, price)
+      saveFilaments()
+    }
+  }
+
+  function deductStock(id: string, grams: number) {
+    const fil = filaments.value.find(f => f.id === id)
+    if (fil) {
+      fil.stock = Math.max(0, fil.stock - Math.max(0, grams))
+      saveFilaments()
+    }
+  }
+
+  function addBrand(brand: Brand) {
+    brands.value.push(brand)
+    saveBrands()
+  }
+
+  function updateBrand(id: string, data: Partial<Brand>) {
+    const idx = brands.value.findIndex(b => b.id === id)
+    if (idx !== -1) {
+      brands.value[idx] = { ...brands.value[idx], ...data }
+      saveBrands()
+    }
+  }
+
+  function removeBrand(id: string) {
+    brands.value = brands.value.filter(b => b.id !== id)
+    saveBrands()
+  }
+
+  function addType(filamentType: FilamentType) {
+    types.value.push(filamentType)
+    saveTypes()
+  }
+
+  function updateType(id: string, data: Partial<FilamentType>) {
+    const idx = types.value.findIndex(t => t.id === id)
+    if (idx !== -1) {
+      types.value[idx] = { ...types.value[idx], ...data }
+      saveTypes()
+    }
+  }
+
+  function removeType(id: string) {
+    types.value = types.value.filter(t => t.id !== id)
+    saveTypes()
+  }
+
+  function filamentDisplay(fil: Filament): string {
+    const brand = brands.value.find(b => b.id === fil.brand)
+    const material = materialProfiles.value.find(m => m.id === fil.material)
+    return [brand?.name ?? fil.brandCode, material?.name ?? fil.material, fil.colorName].filter(Boolean).join(' ')
+  }
+
   function addMaterial(mat?: Partial<MaterialEntry>) {
     const list = materialProfiles.value.length > 0 ? materialProfiles.value : FALLBACK_MATERIALS
     const first = list[0]
     materials.value.push({
+      filamentId: mat?.filamentId ?? '',
       materialId: mat?.materialId ?? first.id,
+      label: mat?.label ?? first.name,
       weight: mat?.weight ?? 100,
       pricePerKg: mat?.pricePerKg ?? first.pricePerKg,
     })
@@ -159,7 +305,7 @@ export const useCostStore = defineStore('cost', () => {
 
   function resetValues() {
     projectName.value = 'Nuevo Proyecto'
-    materials.value = [{ materialId: 'pla', weight: 125, pricePerKg: 20 }]
+    materials.value = [normalizeMaterial({ filamentId: '', materialId: 'pla', weight: 125, pricePerKg: 20 })]
     printHours.value = 6
     printMinutes.value = 30
     margin.value = 20
@@ -207,13 +353,13 @@ export const useCostStore = defineStore('cost', () => {
     depreciation.value = proj.depreciation
 
     if (proj.materials && proj.materials.length > 0) {
-      materials.value = proj.materials.map(m => ({ ...m }))
+      materials.value = proj.materials.map(m => normalizeMaterial(m))
     } else {
-      materials.value = [{
+      materials.value = [normalizeMaterial({
         materialId: 'pla',
         weight: (proj as any).filamentWeight ?? 125,
         pricePerKg: (proj as any).filamentPrice ?? 20,
-      }]
+      })]
     }
 
     printHours.value = proj.printHours
@@ -278,6 +424,9 @@ export const useCostStore = defineStore('cost', () => {
     selectedPrinterId,
     printerProfiles,
     materialProfiles,
+    filaments,
+    brands,
+    types,
     totalFilamentWeight,
     breakdown,
     totalTimeDisplay,
@@ -293,6 +442,19 @@ export const useCostStore = defineStore('cost', () => {
     addMaterialProfile,
     updateMaterialProfile,
     removeMaterialProfile,
+    initFilamentData,
+    addFilament,
+    updateFilament,
+    removeFilament,
+    addStock,
+    deductStock,
+    addBrand,
+    updateBrand,
+    removeBrand,
+    addType,
+    updateType,
+    removeType,
+    filamentDisplay,
     resetValues,
     saveProject,
     getSavedProjects,
