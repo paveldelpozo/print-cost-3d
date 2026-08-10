@@ -43,8 +43,8 @@ function navClass(path: string) {
         </NuxtLink>
 
         <NuxtLink
-          to="/filamentos"
-          :class="`text-xs px-3 py-2 rounded-lg transition-all border flex items-center space-x-1.5 ${navClass('/filamentos')}`"
+          to="/filaments"
+          :class="`text-xs px-3 py-2 rounded-lg transition-all border flex items-center space-x-1.5 ${navClass('/filaments')}`"
         >
           <SwatchIcon class="w-3.5 h-3.5" />
           <span class="hidden sm:inline">Filamentos</span>

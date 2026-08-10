@@ -19,7 +19,7 @@
 - [x] **Multi-material** — Varios filamentos en un mismo proyecto (ej. PLA + PVA) con pesos individuales
 - [x] **Precio por carrete** — Precio del carrete + peso real → coste por gramo en `€/kg`
 - [x] **Perfiles de material editables** — CRUD propio en Ajustes
-- [x] **Gestor de filamentos** — Página `/filamentos` con stock, marca, código, material, tipo, color y enlace
+- [x] **Gestor de filamentos** — Página `/filaments` con stock, marca, código, material, tipo, color y enlace
 - [x] **Histórico de precios** — Registro de fecha/precio/unidades al añadir stock
 - [x] **Descuento de stock** — Confirmación al elegir un filamento en el proyecto para restar los gramos usados
 - [x] **CRUD de marcas y tipos** — Gestores en Ajustes
